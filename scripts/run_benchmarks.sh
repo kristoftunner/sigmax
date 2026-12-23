@@ -3,7 +3,7 @@
 # capture Tracy profiling per run, then visualize. Enables analyzing Tracy per producer/queue combo.
 #
 # Prerequisites:
-#   - Build the project so build/benchmarks/benchmark_test exists
+#   - Build the project so build/release/benchmarks/benchmark_test exists
 #   - perf on PATH (for TLB and cache miss events)
 #   - tracy-capture on PATH
 #   - tracy-csvexport on PATH (exports each .tracy to .csv)
@@ -17,7 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="${1:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 cd "$PROJECT_ROOT"
 
-BENCHMARK_BIN="${PROJECT_ROOT}/build/benchmarks/benchmark_test"
+BENCHMARK_BIN="${PROJECT_ROOT}/build/release/benchmarks/benchmark_test"
 RESULTS_DIR="${PROJECT_ROOT}/results"
 
 # Queue sizes and producer counts supported by benchmark_test (see mpsc_queue_benchmark.cpp)

@@ -1,98 +1,84 @@
 cmake_minimum_required(VERSION 3.21)
+project(sigmax LANGUAGES CXX)
 
-# This template attempts to be "fetch_content"-able
-# so that it works well with tools like CPM or other
-# manual dependency management
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Only set the cxx_standard if it is not set by someone else
-if(NOT DEFINED CMAKE_CXX_STANDARD)
-    set(CMAKE_CXX_STANDARD 23)
-endif()
+# ---- Dependencies: OpenSSL from the system, everything else fetched by CPM ----
 
-# strongly encouraged to enable this globally to avoid conflicts between
-# -Wpedantic being enabled and -std=c++20 and -std=gnu++20 for example
-# when compiling with PCH enabled
-set(CMAKE_CXX_EXTENSIONS ON)
+include(cmake/CPM.cmake)
 
-# Set the project name and language
-project(
-    sigmax
-    VERSION 0.0.1
-    DESCRIPTION ""
-    HOMEPAGE_URL "https://github.com/kristoftunner/sigmax"
-    LANGUAGES CXX C)
+find_package(OpenSSL 3 REQUIRED)
+CPMAddPackage("gh:fmtlib/fmt#11.1.4")
+CPMAddPackage(NAME spdlog VERSION 1.15.2 GITHUB_REPOSITORY gabime/spdlog OPTIONS "SPDLOG_FMT_EXTERNAL ON")
+CPMAddPackage("gh:wolfpld/tracy@0.13.1")
+CPMAddPackage("gh:google/googletest@1.14.0")
+CPMAddPackage("gh:p-ranav/argparse@3.2")
+CPMAddPackage("gh:nlohmann/json@3.12.0")
+CPMAddPackage(
+    NAME cpuinfo
+    GITHUB_REPOSITORY pytorch/cpuinfo
+    GIT_TAG 0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
+    OPTIONS "CPUINFO_BUILD_TOOLS OFF" "CPUINFO_BUILD_UNIT_TESTS OFF" "CPUINFO_BUILD_MOCK_TESTS OFF"
+            "CPUINFO_BUILD_BENCHMARKS OFF")
+CPMAddPackage(
+    NAME Boost
+    VERSION 1.91.0
+    URL https://github.com/boostorg/boost/releases/download/boost-1.91.0-1/boost-1.91.0-1-cmake.tar.xz
+    URL_HASH SHA256=cc5dc5006ecbdf0051f90979be31b4eee5987d9ae14ae9fb9c03cfa43fa3cdad
+    OPTIONS "BOOST_INCLUDE_LIBRARIES json\\\;beast\\\;asio"
+    EXCLUDE_FROM_ALL YES)
 
-include(cmake/PreventInSourceBuilds.cmake)
-include(ProjectOptions.cmake)
+# Treat third-party headers as system headers so our warnings don't fire inside them.
+# (On CMake >= 3.25 this whole function can go: pass SYSTEM YES to each CPMAddPackage instead.)
+function(mark_system)
+    foreach(target IN LISTS ARGN)
+        if(NOT TARGET ${target})
+            continue()
+        endif()
+        get_target_property(aliased ${target} ALIASED_TARGET)
+        if(aliased)
+            set(target ${aliased})
+        endif()
+        get_target_property(dirs ${target} INTERFACE_INCLUDE_DIRECTORIES)
+        if(dirs)
+            set_property(TARGET ${target} PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES ${dirs})
+        endif()
+        get_target_property(deps ${target} INTERFACE_LINK_LIBRARIES)
+        if(deps)
+            mark_system(${deps})
+        endif()
+    endforeach()
+endfunction()
+mark_system(fmt::fmt spdlog::spdlog Tracy::TracyClient Boost::asio Boost::beast Boost::json GTest::gtest_main
+            cpuinfo::cpuinfo argparse::argparse nlohmann_json::nlohmann_json)
 
-sigmax_setup_options()
+# ---- sigmax (warnings apply only to targets defined below) ----
 
-sigmax_global_options()
-include(Dependencies.cmake)
-sigmax_setup_dependencies()
+add_compile_options(
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wshadow
+    -Wnon-virtual-dtor
+    -Wold-style-cast
+    -Wcast-align
+    -Woverloaded-virtual
+    -Wconversion
+    -Wsign-conversion
+    -Wnull-dereference
+    -Wdouble-promotion
+    -Wformat=2
+    -Wimplicit-fallthrough)
 
-sigmax_local_options()
+add_subdirectory(src/sigmax)
 
-# don't know if this should be set globally from here or not...
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+add_executable(unit_tests test/mpsc_test.cpp test/binance_api_test.cpp)
+target_link_libraries(unit_tests PRIVATE sigmax GTest::gtest_main)
 
-set(GIT_SHA
-    "Unknown"
-    CACHE STRING "SHA this build was generated from")
-string(
-    SUBSTRING "${GIT_SHA}"
-              0
-              8
-              GIT_SHORT_SHA)
-
-target_compile_features(sigmax_options INTERFACE cxx_std_${CMAKE_CXX_STANDARD})
-
-add_library(sigmax::sigmax_options ALIAS sigmax_options)
-add_library(sigmax::sigmax_warnings ALIAS sigmax_warnings)
-
-# Adding the src:
-add_subdirectory(src)
-
-# Don't even look at tests if we're not top level
-message(STATUS "PROJECT_IS_TOP_LEVEL: ${PROJECT_IS_TOP_LEVEL}")
-if(NOT PROJECT_IS_TOP_LEVEL)
-    return()
-endif()
-
-# Adding the tests:
-include(CTest)
 enable_testing()
+include(GoogleTest)
+gtest_discover_tests(unit_tests)
 
-if(BUILD_TESTING)
-    message(AUTHOR_WARNING "Building Tests. Be sure to check out test/constexpr_tests.cpp for constexpr testing")
-    add_subdirectory(test)
-    add_subdirectory(benchmarks)
-endif()
-
-if(sigmax_BUILD_FUZZ_TESTS)
-    message(AUTHOR_WARNING "Building Fuzz Tests, using fuzzing sanitizer https://www.llvm.org/docs/LibFuzzer.html")
-    if(NOT sigmax_SANITIZER STREQUAL "address" AND NOT sigmax_SANITIZER STREQUAL "thread")
-        message(WARNING "You need the address or thread sanitizer enabled for meaningful fuzz testing")
-    endif()
-    add_subdirectory(fuzz_test)
-
-endif()
-
-if(CMAKE_SKIP_INSTALL_RULES)
-    return()
-endif()
-
-include(cmake/PackageProject.cmake)
-
-# Add other targets that you want installed here, by default we just package the one executable
-# we know we want to ship
-sigmax_package_project(TARGETS sigmax_options sigmax_warnings)
-
-# Experience shows that explicit package naming can help make it easier to sort
-# out potential ABI related issues before they start, while helping you
-# track a build to a specific GIT SHA
-set(CPACK_PACKAGE_FILE_NAME
-    "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-${GIT_SHORT_SHA}-${CMAKE_SYSTEM_NAME}-${CMAKE_BUILD_TYPE}-${CMAKE_CXX_COMPILER_ID}-${CMAKE_CXX_COMPILER_VERSION}"
-)
-
-include(CPack)
+add_subdirectory(benchmarks)
