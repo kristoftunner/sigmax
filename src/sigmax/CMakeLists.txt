@@ -1,19 +1,20 @@
+add_library(
+    sigmax STATIC
+    binance_api.cpp
+    log.cpp
+    mpsc_queue.cpp
+    order_type.cpp)
+target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(
+    sigmax
+    PUBLIC fmt::fmt
+           spdlog::spdlog
+           Tracy::TracyClient
+           Boost::asio
+           Boost::beast
+           Boost::json
+           OpenSSL::SSL
+           OpenSSL::Crypto)
+
 add_executable(sigmax_app sigmax_app.cpp)
 target_link_libraries(sigmax_app PRIVATE sigmax)
-
-# gathering source files
-target_sources(
-    sigmax
-    PRIVATE 
-    mpsc_queue.cpp
-    log.cpp
-    binance_api.hpp
-    binance_api.cpp
-    order_type.hpp
-    order_type.cpp
-    database.hpp
-    instruments.hpp
-    mpsc_queue.hpp
-    log.hpp
-  )
-

@@ -1,3 +1,0 @@
-# exporting gcc 12 as default compiler due to the c++23 support
-export CC=gcc-13
-export CXX=g++-13

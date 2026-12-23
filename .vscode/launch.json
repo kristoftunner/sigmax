@@ -17,7 +17,7 @@
             "type": "lldb",
             "request": "launch",
             "name": "benchmark_test",
-            "program": "${workspaceFolder}/build/benchmarks/benchmark_test",
+            "program": "${workspaceFolder}/build/debug/benchmarks/benchmark_test",
             "args": [
                 "-q",
                 "32"
@@ -28,7 +28,7 @@
             "type": "lldb",
             "request": "launch",
             "name": "unit tests",
-            "program": "${workspaceFolder}/build/test/unit_tests",
+            "program": "${workspaceFolder}/build/debug/unit_tests",
             "args": [],
             "cwd": "${workspaceFolder}"
         },
@@ -36,7 +36,7 @@
             "type": "lldb",
             "request": "launch",
             "name": "sigmax app",
-            "program": "${workspaceFolder}/build/src/sigmax/sigmax_app",
+            "program": "${workspaceFolder}/build/debug/src/sigmax/sigmax_app",
             "args": [],
             "cwd": "${workspaceFolder}"
         }
