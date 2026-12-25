@@ -74,11 +74,7 @@ add_compile_options(
 
 add_subdirectory(src/sigmax)
 
-add_executable(unit_tests test/mpsc_test.cpp test/binance_api_test.cpp)
-target_link_libraries(unit_tests PRIVATE sigmax GTest::gtest_main)
-
 enable_testing()
-include(GoogleTest)
-gtest_discover_tests(unit_tests)
+add_subdirectory(test)
 
 add_subdirectory(benchmarks)
