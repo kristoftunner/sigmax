@@ -1,5 +1,3 @@
 #include "mempool.hpp"
 
-namespace sigmax
-{
-}
+namespace sigmax {}

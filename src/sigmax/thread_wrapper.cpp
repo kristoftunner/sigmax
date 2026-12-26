@@ -3,10 +3,9 @@
 #include "thread_wrapper.hpp"
 
 namespace sigmax {
-bool SetCpuAffinity(const uint32_t cpuid, const pthread_t &t, const std::string_view &name)
+bool SetCpuAffinity(const int cpuid, const pthread_t &t, const std::string_view &name)
 {
     /// TODO: check for good cpuid
-    pthread_attr_t attrs{};
     cpu_set_t cset;
     CPU_ZERO(&cset);
     CPU_SET(cpuid, &cset);

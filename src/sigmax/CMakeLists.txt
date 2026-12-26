@@ -3,6 +3,7 @@ add_library(
     binance_api.cpp
     log.cpp
     mpsc_queue.cpp
+    thread_wrapper.cpp
     mempool.cpp
     order_type.cpp)
 target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

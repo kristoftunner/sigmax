@@ -147,12 +147,10 @@ std::optional<std::int64_t> ParseFixed(const std::string_view &fp_number)
 
 std::optional<BidsAsks> ParseBidAsk(const boost::json::array &tuple)
 {
-    for(const boost::json::value &val : tuple) {
-        if (!val.is_string()) {
-            return std::nullopt;
-        }
+    for (const boost::json::value &val : tuple) {
+        if (!val.is_string()) { return std::nullopt; }
     }
-    if(tuple.size() != 2) {
+    if (tuple.size() != 2) {
         LOG_ERROR("Invalid bid/ask tuple size: {}", tuple.size());
         return std::nullopt;
     }

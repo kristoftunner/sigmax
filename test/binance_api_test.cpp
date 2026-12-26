@@ -20,13 +20,14 @@ TEST_F(BinanceApiTests, TestDiffDepthMessageParsing)
         { "s", "BNBUSDT" },
         { "U", kFirstUpdateId },
         { "u", kLastUpdateId },
-        { "b", boost::json::array{ boost::json::array{ "608.12000000", "19.03700000" },
-              boost::json::array{ "608.10000000", "24.89700000" } } },
+        { "b",
+            boost::json::array{
+                boost::json::array{ "608.12000000", "19.03700000" }, boost::json::array{ "608.10000000", "24.89700000" } } },
         { "a", boost::json::array{ boost::json::array{ "608.19000000", "61.90000000" } } } };
 
     const std::optional<BookDepthUpdate> diff_depth{ ParseBookEvent(json_message) };
 
-    ASSERT_TRUE(diff_depth.has_value()); /// fail on this hard
+    ASSERT_TRUE(diff_depth.has_value());/// fail on this hard
     const BookDepthUpdate &diff_depth_val{ diff_depth.value() };
     EXPECT_EQ(diff_depth_val.first_update_id, kFirstUpdateId);
     EXPECT_EQ(diff_depth_val.final_update_id, kLastUpdateId);

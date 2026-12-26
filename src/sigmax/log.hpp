@@ -9,8 +9,8 @@
 #include <spdlog/sinks/base_sink.h>
 #include <spdlog/spdlog.h>
 
-#include "sigmax_exit_codes.hpp"
 #include "helpers.hpp"
+#include "sigmax_exit_codes.hpp"
 
 namespace sigmax {
 

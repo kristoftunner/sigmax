@@ -31,8 +31,8 @@ template<typename QueueSize> bool MpscQueueBenchmark::RunBenchmark(int producerC
             .symbol = Symbol::BNBBTC,
             .first_update_id = 0,
             .final_update_id = 0,
-            .bids = { BidsAsks{.price = 100, .quantity = 100 } },
-            .asks = { BidsAsks{.price = 101, .quantity = 100 } } };
+            .bids = { BidsAsks{ .price = 100, .quantity = 100 } },
+            .asks = { BidsAsks{ .price = 101, .quantity = 100 } } };
         ready.wait();
         std::size_t pushCount{ 0 };
         std::size_t successfulPushes{ 0 };
