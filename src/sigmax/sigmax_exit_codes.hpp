@@ -9,7 +9,9 @@ namespace sigmax {
 /// @details When adding new exit codes, DO NOT CHANGE THE EXISTING ONES
 enum class SigmaxExitCodes : int {
     SUCCESS = 0,
-    MEMPOOL_ERROR = 10,
+    /// @note Internal errors
+    INIT_ERROR = 10,
+    MEMPOOL_ERROR = 20,
     BINANCE_API_ERROR = 100,
 };
 

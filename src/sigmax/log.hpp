@@ -1,24 +1,45 @@
 #pragma once
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+
 #include <fmt/format.h>
 
 #include <spdlog/fmt/ostr.h>
 #include <spdlog/sinks/base_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "sigmax_exit_codes.hpp"
+#include "helpers.hpp"
+
 namespace sigmax {
 
 // TODO: create a logger for each module at some point
-#define LOG_DEBUG(...) Logger::GetLogger()->debug(__VA_ARGS__)
-#define LOG_INFO(...) Logger::GetLogger()->info(__VA_ARGS__)
-#define LOG_WARN(...) Logger::GetLogger()->warn(__VA_ARGS__)
-#define LOG_ERROR(...) Logger::GetLogger()->error(__VA_ARGS__)
-#define LOG_FATAL(...) Logger::GetLogger()->critical(__VA_ARGS__)
+// The init check lives in GetLogger() so every macro gets it and the macros stay single expressions
+// (safe inside unbraced if/else).
+#define LOG_DEBUG(...) ::sigmax::Logger::GetLogger()->debug(__VA_ARGS__)
+#define LOG_INFO(...) ::sigmax::Logger::GetLogger()->info(__VA_ARGS__)
+#define LOG_WARN(...) ::sigmax::Logger::GetLogger()->warn(__VA_ARGS__)
+#define LOG_ERROR(...) ::sigmax::Logger::GetLogger()->error(__VA_ARGS__)
+#define LOG_FATAL(...) ::sigmax::Logger::GetLogger()->critical(__VA_ARGS__)
 
 class Logger
 {
 public:
     static void Init();
-    static std::shared_ptr<spdlog::logger> GetLogger() { return s_logger; };
+    static bool IsInitialized() { return s_initialized; }
+
+    /// @brief Returns the global logger.
+    /// @details Terminates the process with SigmaxExitCodes::INIT_ERROR if Init() was not called first,
+    /// instead of dereferencing a null logger.
+    static std::shared_ptr<spdlog::logger> GetLogger()
+    {
+        if (!s_initialized) [[unlikely]] {
+            std::fputs("sigmax: Logger used before Logger::Init() was called\n", stderr);
+            std::_Exit(AsInt(SigmaxExitCodes::INIT_ERROR));
+        }
+        return s_logger;
+    }
 
     // template<typename... Args> static void Debug(Args &&...args) { s_logger->debug(std::forward<Args>(args)...); }
 
