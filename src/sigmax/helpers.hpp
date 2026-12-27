@@ -29,4 +29,6 @@ template<auto ConvertFn> struct ConverterFormatter : fmt::formatter<std::string_
     }
 };
 
+using Nanos = int64_t;
+
 }// namespace sigmax

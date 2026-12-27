@@ -4,6 +4,8 @@ add_library(
     log.cpp
     mpsc_queue.cpp
     thread_wrapper.cpp
+    socket_utils.cpp
+    tcp_socket.cpp
     mempool.cpp
     order_type.cpp)
 target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

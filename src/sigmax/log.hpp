@@ -15,6 +15,7 @@
 namespace sigmax {
 
 // TODO: create a logger for each module at some point
+// TODO: add __LINE__ __FILE__ and __FUNCTION__ macros, set up spdlog 
 // The init check lives in GetLogger() so every macro gets it and the macros stay single expressions
 // (safe inside unbraced if/else).
 #define LOG_DEBUG(...) ::sigmax::Logger::GetLogger()->debug(__VA_ARGS__)
