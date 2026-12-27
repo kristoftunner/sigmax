@@ -62,6 +62,10 @@ void TCPServer::Poll() noexcept
     for (auto socket : disconnected_sockets_) { Del(socket); }
 
     const int n{ epoll_wait(efd_, events_, max_events, 0) };
+    if(n == 0)
+    {
+        LOG_WARN("Something went wrong in the server");
+    }
 
     bool have_new_connections{ false };
     for (int i{ 0 }; i < n; i++) {

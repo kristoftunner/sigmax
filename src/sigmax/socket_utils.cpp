@@ -16,11 +16,10 @@ std::string GetIfaceIP(const std::string_view &iface)
     ifaddrs *interfaces{ nullptr };
     if (getifaddrs(&interfaces) != -1) {
         for (ifaddrs *ifa{ interfaces }; ifa != nullptr; ifa = ifa->ifa_next) {
-            if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET && iface.compare(ifa->ifa_name)) {
+            if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_INET && (iface == ifa->ifa_name)) {
                 getnameinfo(ifa->ifa_addr, sizeof(sockaddr_in), buf, sizeof(buf), nullptr, 0, NI_NUMERICHOST);
                 break;
             }
-            ifa = ifa->ifa_next;
         }
 
         freeifaddrs(interfaces);
