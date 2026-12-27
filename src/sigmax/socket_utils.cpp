@@ -142,9 +142,12 @@ int CreateSocket(const std::string &t_ip,
     return fd;
 }
 
-bool Join(const int fd, std::string &ip, const std::string &iface, const int port)
-{
+bool Join(const int fd, std::string &ip, const std::string &iface, const int port) {}
 
+bool SetSOTimestamp(const int fd)
+{
+    int one{ 1 };
+    return (setsockopt(fd, SOL_SOCKET, SO_TIMESTAMP, reinterpret_cast<void *>(&one), sizeof(one)) != -1);
 }
 
 }// namespace sigmax

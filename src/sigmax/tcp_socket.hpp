@@ -27,20 +27,21 @@ struct TCPSocket
     sockaddr_in in_in_addr_;
 
     explicit TCPSocket();
-    TCPSocket(const TCPSocket&) = delete;
-    TCPSocket(TCPSocket&&) = delete;
-    TCPSocket& operator=(const TCPSocket&) = delete;
-    TCPSocket&  operator=(TCPSocket&&) = delete;
+    TCPSocket(const TCPSocket &) = delete;
+    TCPSocket(TCPSocket &&) = delete;
+    TCPSocket &operator=(const TCPSocket &) = delete;
+    TCPSocket &operator=(TCPSocket &&) = delete;
 
     ~TCPSocket();
 
     void Destroy() noexcept;
-    int Connect(const std::string& ip, const std::string &iface, int port, bool is_listening);
-    void Send(const void* data, size_t len); /// TODO: use a span he
+    int Connect(const std::string &ip, const std::string &iface, int port, bool is_listening);
+    void Send(const void *data, size_t len);/// TODO: use a span he
     bool SendAndRecv();
+    /// @brief Default TCP connection recieve callback function
+    auto DefaultRecvCallback(TCPSocket *socket, Nanos rx_time) noexcept
+    { LOG_INFO("DefaultRecvCallback - fd: {}, len: {} at: {}", socket->fd_, socket->next_recv_valid_index_, rx_time); }
 };
 
-/// @brief Default TCP connection recieve callback function
-auto DefaultRecvCallback(TCPSocket *socket, Nanos rx_time) noexcept
-{ LOG_INFO("DefaultRecvCallback - fd: {}, len: {} at: {}", socket->fd_, socket->next_recv_valid_index_, rx_time); }
+
 }// namespace sigmax

@@ -1,4 +1,5 @@
 #include "tcp_socket.hpp"
+#include "helpers.hpp"
 #include "socket_utils.hpp"
 #include <sys/socket.h>
 
@@ -44,9 +45,10 @@ void TCPSocket::Send(const void *data, size_t len)
     }
 }
 
-bool TCPSocket::SendAndRecv() {
+bool TCPSocket::SendAndRecv()
+{
     char ctrl[CMSG_SPACE(sizeof(struct timeval))];
-    struct cmsghdr *cmsg{reinterpret_cast<cmsghdr*>(&ctrl)};
+    struct cmsghdr *cmsg{ reinterpret_cast<cmsghdr *>(&ctrl) };
 
     iovec iov;
     iov.iov_base = recv_buffer_ + next_recv_valid_index_;
@@ -61,18 +63,45 @@ bool TCPSocket::SendAndRecv() {
     msg.msg_iov = &iov;
     msg.msg_iovlen = 1;
 
-    const auto n_rcv{recvmsg(fd_, &msg, MSG_DONTWAIT)};
-    if(n_rcv > 0)
-    {
+    const auto n_rcv{ recvmsg(fd_, &msg, MSG_DONTWAIT) };
+    if (n_rcv > 0) {
         next_recv_valid_index_ += n_rcv;
-        Nanos kernel_time{0};
-        struct timeval time_kernel;
-        if(cmsg->cmsg_level == SOL_SOCKET && cmsg->cmsg_type == SCM_TIMESTAMP && cmsg->cmsg_len == CMSG_LEN(sizeof(time_kernel)))
-        {
-            kernel_time = time_kernel.tv_sec
+        Nanos kernel_time{ 0 };
+        timeval time_kernel;
+        if (cmsg->cmsg_level == SOL_SOCKET && cmsg->cmsg_type == SCM_TIMESTAMP && cmsg->cmsg_len == CMSG_LEN(sizeof(time_kernel))) {
+            memcpy(&time_kernel, CMSG_DATA(cmsg), sizeof(time_kernel));
+            kernel_time = time_kernel.tv_sec * kNanosToSecs + time_kernel.tv_usec * kNanosToMicros;
         }
+
+        const Nanos user_time{ GetCurrentNanos() };
+
+        LOG_INFO("read socket: {} len:{} utime: {} ktime: {} diff: {}",
+            fd_,
+            next_recv_valid_index_,
+            user_time,
+            kernel_time,
+            user_time - kernel_time);
+        recv_callback_(this, kernel_time);
     }
+
+    size_t n_send{ std::min(kTCPBufferSize, next_send_valid_index_) };
+    while (n_send > 0) {
+        auto n_send_this_msg{ std::min(static_cast<size_t>(next_send_valid_index_), n_send) };
+        const int flags{ MSG_DONTWAIT | MSG_NOSIGNAL | (n_send_this_msg < n_send ? MSG_MORE : 0) };
+        auto n = ::send(fd_, send_buffer_, n_send_this_msg, flags);
+        if (n < 0) {
+            if (!WouldBlock()) {
+                send_disconnected_ = true;
+                break;
+            }
+        }
+
+        LOG_INFO("send socket: {} len:{}", fd_, n);
+        n_send -= static_cast<size_t>(n);
+        ASSERT(n == n_send_this_msg, "Dont support partial length yet.");
+    }
+    next_send_valid_index_ = 0;
+
+    return (n_rcv > 0);
 }
-
-
 }// namespace sigmax
