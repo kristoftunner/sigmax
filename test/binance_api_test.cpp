@@ -13,8 +13,8 @@ protected:
 /// \brief End-to-end test for parsing
 TEST_F(BinanceApiTests, TestDiffDepthMessageParsing)
 {
-    constexpr int64 kFirstUpdateId{ 20350592474 };
-    constexpr int64 kLastUpdateId{ 20350592477 };
+    constexpr int64_t kFirstUpdateId{ 20350592474 };
+    constexpr int64_t kLastUpdateId{ 20350592477 };
     boost::json::value json_message{ { "e", "depthUpdate" },
         { "E", 1786886403206 },
         { "s", "BNBUSDT" },
@@ -31,7 +31,7 @@ TEST_F(BinanceApiTests, TestDiffDepthMessageParsing)
     const BookDepthUpdate &diff_depth_val{ diff_depth.value() };
     EXPECT_EQ(diff_depth_val.first_update_id, kFirstUpdateId);
     EXPECT_EQ(diff_depth_val.final_update_id, kLastUpdateId);
-    EXPECT_EQ(diff_depth_val.symbol, Symbol::BNBUSDT);
+    EXPECT_EQ(diff_depth_val.symbol, TickerId::BNBUSDT);
     EXPECT_EQ(diff_depth_val.event_ts, 1786886403206);
 
     const std::vector<BidsAsks> expected_bids{ { 60812000000, 1903700000 }, { 60810000000, 2489700000 } };

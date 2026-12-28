@@ -7,6 +7,8 @@ add_library(
     socket_utils.cpp
     tcp_socket.cpp
     tcp_server.cpp
+    client_request.cpp
+    client_response.cpp
     mempool.cpp
     order_type.cpp)
 target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
