@@ -31,7 +31,7 @@ TEST_F(BinanceApiTests, TestDiffDepthMessageParsing)
     const BookDepthUpdate &diff_depth_val{ diff_depth.value() };
     EXPECT_EQ(diff_depth_val.first_update_id, kFirstUpdateId);
     EXPECT_EQ(diff_depth_val.final_update_id, kLastUpdateId);
-    EXPECT_EQ(diff_depth_val.symbol, TickerId::BNBUSDT);
+    EXPECT_EQ(diff_depth_val.symbol, StrToSymbol("BNBUSDT"));
     EXPECT_EQ(diff_depth_val.event_ts, 1786886403206);
 
     const std::vector<BidsAsks> expected_bids{ { 60812000000, 1903700000 }, { 60810000000, 2489700000 } };

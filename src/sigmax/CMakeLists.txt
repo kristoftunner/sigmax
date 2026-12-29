@@ -9,6 +9,7 @@ add_library(
     tcp_server.cpp
     client_request.cpp
     client_response.cpp
+    me_order.cpp
     mempool.cpp
     order_type.cpp)
 target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

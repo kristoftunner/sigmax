@@ -17,12 +17,14 @@ using TickerId = int32_t;
 using ClientId = int32_t;
 using Price = int64_t;
 using Qty = uint32_t;
+using Priority = uint32_t;
 
-constexpr uint64_t OrderId_INVALID{ std::numeric_limits<OrderId>::max() };
-constexpr int32_t TickerId_INVALID{ std::numeric_limits<TickerId>::max() };
-constexpr int32_t ClientId_INVALID{ std::numeric_limits<ClientId>::max() };
-constexpr int64_t Price_INVALID{ std::numeric_limits<Price>::max() };
-constexpr int64_t Qty_INVALID{ std::numeric_limits<Qty>::max() };
+constexpr OrderId OrderId_INVALID{ std::numeric_limits<OrderId>::max() };
+constexpr TickerId TickerId_INVALID{ std::numeric_limits<TickerId>::max() };
+constexpr ClientId ClientId_INVALID{ std::numeric_limits<ClientId>::max() };
+constexpr Price Price_INVALID{ std::numeric_limits<Price>::max() };
+constexpr Qty Qty_INVALID{ std::numeric_limits<Qty>::max() };
+constexpr Priority Priority_INVALID{ std::numeric_limits<Priority>::max() };
 
 constexpr const int64_t kFixedPointShift{ 100000000 };
 
@@ -54,13 +56,14 @@ struct BookInitData
     std::vector<BidsAsks> asks;
 };
 
-TickerId StrToSymbol(const std::string_view &symbol_str){return 0;}
+TickerId StrToSymbol(const std::string_view &symbol_str);
 const std::string ConvertOrderIDToString(const OrderId id);
 const std::string ConvertTickerIDToString(const TickerId id);
 const std::string ConvertClientIDToString(const ClientId id);
 const std::string ConvertPriceToString(const Price id);
 const std::string ConvertQtyToString(const Qty id);
-const std::string ConvertSideToString(const Side);
+const std::string ConvertSideToString(const Side side);
+const std::string ConvertPriorityToString(const Priority prio);
 
 }// namespace sigmax
 

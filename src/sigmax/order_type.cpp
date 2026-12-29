@@ -8,18 +8,10 @@
 
 namespace sigmax {
 
-//TickerId StrToSymbol(const std::string_view &symbol_str)
-//{
-//    static const std::map<TickerId, std::string> symbol_map{ { TickerId::BNBBTC, "BNBBTC" }, { TickerId::BNBUSDT, "BNBUSDT" } };
-//
-//    for (const auto &key : symbol_map) {
-//        if (key.second == symbol_str) { return key.first; }
-//    }
-//
-//    /// Failed to find requested symbol, something is got really wrong -> exiting
-//    LOG_FATAL("Wrong or not registered symbol: {}", symbol_str);
-//    std::_Exit(AsInt(SigmaxExitCodes::BINANCE_API_ERROR));
-//}
+TickerId StrToSymbol(const std::string_view &symbol_str)
+{
+    return -1;
+}
 
 const std::string ConvertOrderIDToString(OrderId id)
 {
@@ -62,6 +54,16 @@ const std::string ConvertQtyToString(Qty id)
         return std::to_string(id);
     }
 }
+
+const std::string ConvertPriorityToString(Priority prio)
+{
+    if (prio == Priority_INVALID) {
+        return "INVALID";
+    } else {
+        return std::to_string(prio);
+    }
+}
+
 const std::string ConvertSideToString(const Side side)
 {
     switch (side) {
