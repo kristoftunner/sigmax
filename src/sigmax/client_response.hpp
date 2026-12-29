@@ -1,7 +1,9 @@
 #pragma once
 
-#include "order_type.hpp"
 #include <sstream>
+
+#include "order_type.hpp"
+#include "spsc_queue.hpp"
 
 namespace sigmax {
 
@@ -31,8 +33,9 @@ struct MEClientResponse
            << " exec_qty:" << ConvertQtyToString(response.exec_qty) << " leaves_qty:" << ConvertQtyToString(response.leaves_qty_) << "] ";
         return ss.str();
     }
-
-    /// using LFQueue<MEClientResponse> = ClientResposeLFQueue;
 };
+#pragma pack(pop)
+
+using ClientResposeLFQueue = LFQueue<MEClientResponse>;
 
 }// namespace sigmax

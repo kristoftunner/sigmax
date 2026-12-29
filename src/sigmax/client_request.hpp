@@ -2,6 +2,7 @@
 
 #include "helpers.hpp"
 #include "order_type.hpp"
+#include "spsc_queue.hpp"
 
 namespace sigmax {
 #pragma pack(push, 1)
@@ -29,10 +30,10 @@ struct MEClientRequest
            << " qty:" << ConvertQtyToString(request.qty_) << " price:" << ConvertPriceToString(request.price_) << "] ";
         return ss.str();
     }
-    //using LFQueue<MEClientRequest> = ClientRequestLFQueue;
 };
 #pragma pack(pop)
 
+using ClientRequestLFQueue = LFQueue<MEClientRequest>;
 
 }// namespace sigmax
 template<> struct fmt::formatter<sigmax::MEClientRequest> : sigmax::ConverterFormatter<sigmax::MEClientRequest::ToString>

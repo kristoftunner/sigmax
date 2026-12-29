@@ -3,6 +3,7 @@
 #include <sstream>
 
 #include "order_type.hpp"
+#include "spsc_queue.hpp"
 
 namespace sigmax {
 
@@ -48,4 +49,6 @@ struct MEMarketUpdate
     }
 };
 #pragma pack(pop)
+
+using MEMarketUpdateLFQueue = LFQueue<MEMarketUpdate>;
 }// namespace sigmax

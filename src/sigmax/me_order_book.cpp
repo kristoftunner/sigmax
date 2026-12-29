@@ -13,4 +13,15 @@ std::string MEOrder::ToString(const MEOrder &order)
     return ss.str();
 }
 
+std::string MEOrdersAtPrice::ToString(const MEOrdersAtPrice &orders)
+{
+    std::stringstream ss;
+    ss << "MEOrdersAtPrice" << "["
+       << " side:" << ConvertSideToString(orders.side_) << " price:" << ConvertPriceToString(orders.price_)
+       << " first_me_order_:" << (orders.first_order_ ? orders.first_order_->ToString(*orders.first_order_) : " ")
+       << " prev_entry_:" << (orders.prev_entry_ ? orders.prev_entry_->ToString(*orders.prev_entry_) : " ")
+       << " next_entry_:" << (orders.next_entry_ ? orders.next_entry_->ToString(*orders.next_entry_) : " ") << "] ";
+    return ss.str();
+}
+
 }// namespace sigmax

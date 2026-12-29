@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <iterator>
 #include <sstream>
 
 #include "constraints.hpp"
@@ -35,10 +36,24 @@ struct MEOrder
           price_(price), qty_(qty), priority_(prio)
     {}
 
-    static std::string ToString(const MEOrder& order);
+    static std::string ToString(const MEOrder &order);
 };
 
-using OrderHashMap = std::array<MEOrder*, ME_MAX_ORDER_IDS>;
-using ClientOrderHashMap = std::array<OrderHashMap, ME_MAX_NUM_CLIENTS>;
+using OrderBookHashMap = std::array<MEOrder *, ME_MAX_ORDER_IDS>;
+using ClientOrderHashMap = std::array<OrderBookHashMap, ME_MAX_NUM_CLIENTS>;
 
+struct MEOrdersAtPrice
+{
+    Side side_{ Side::INVALID };
+    Price price_{ Price_INVALID };
+    MEOrder *first_order_{ nullptr };
+    MEOrder *prev_entry_{ nullptr };
+    MEOrder *next_entry_{ nullptr };
+    MEOrdersAtPrice(const Side side, const Price price, MEOrder *const first_order, MEOrder *const prev_entry, MEOrder *const next_entry)
+        : side_(side), price_(price), first_order_(first_order), prev_entry_(prev_entry), next_entry_(next_entry)
+    {}
+
+    static std::string ToString(const MEOrdersAtPrice &orders);
+    using OrdersAtPriceHashMap = std::array<MEOrdersAtPrice *, ME_MAX_PRICE_LEVELS>;
+};
 }// namespace sigmax
