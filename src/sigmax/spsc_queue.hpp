@@ -8,6 +8,7 @@
 
 namespace sigmax {
 
+/// TODO: there is a big bug here, we dont check if write index overflows and overwriting the last reads - this might be a design question
 template<typename T> class LFQueue
 {
 public:

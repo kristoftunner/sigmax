@@ -1,7 +1,7 @@
 #include "client_request.hpp"
 
 namespace sigmax {
-std::string ClientRequestTypeToString(const ClientRequestType type)
+std::string ConvertClientRequestTypeToString(const ClientRequestType type)
 {
     switch (type) {
     case ClientRequestType::CANCEL:
