@@ -39,8 +39,8 @@ struct MEOrder
     static std::string ToString(const MEOrder &order);
 };
 
-using OrderBookHashMap = std::array<MEOrder *, ME_MAX_ORDER_IDS>;
-using ClientOrderHashMap = std::array<OrderBookHashMap, ME_MAX_NUM_CLIENTS>;
+using OrderHashMap = std::array<MEOrder *, ME_MAX_ORDER_IDS>;
+using ClientOrderHashMap = std::array<OrderHashMap, ME_MAX_NUM_CLIENTS>;
 
 struct MEOrdersAtPrice
 {
