@@ -4,6 +4,7 @@
 #include "client_response.hpp"
 #include "log.hpp"
 #include "market_update.hpp"
+#include "order_book.hpp"
 
 namespace sigmax {
 class MatchingEngine final
@@ -23,10 +24,10 @@ public:
     void ProcessClientRequest(const MEClientRequest *client_request)
     {
         /// TODO: harden with nullptr checks
-        MEOrderBook *order_book{ ticker_order_book_[client_request->client_id_] };
+        MEOrderBook *order_book{ ticker_order_book_[static_cast<size_t>(client_request->client_id_)] };
         switch (client_request->type_) {
         case ClientRequestType::NEW: {
-            order_book->add(client_request->client_id_,
+            order_book->Add(client_request->client_id_,
                 client_request->order_id_,
                 client_request->ticker_id_,
                 client_request->side_,
@@ -34,7 +35,7 @@ public:
                 client_request->qty_);
         } break;
         case sigmax::ClientRequestType::CANCEL: {
-            order_book->cancel(client_request->client_id_, client_request->order_id_, client_request->ticker_id_);
+            order_book->Cancel(client_request->client_id_, client_request->order_id_, client_request->ticker_id_);
         } break;
         default:
             LOG_FATAL("Recieved invalid client->request-type: {}", ConvertClientRequestTypeToString(client_request->type_));

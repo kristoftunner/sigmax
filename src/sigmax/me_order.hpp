@@ -49,7 +49,7 @@ struct MEOrdersAtPrice
     MEOrder *first_order_{ nullptr };
     MEOrdersAtPrice *prev_entry_{ nullptr };
     MEOrdersAtPrice *next_entry_{ nullptr };
-    MEOrdersAtPrice(const Side side, const Price price, MEOrder *const first_order, MEOrder *const prev_entry, MEOrder *const next_entry)
+    MEOrdersAtPrice(const Side side, const Price price, MEOrder *const first_order, MEOrdersAtPrice *const prev_entry, MEOrdersAtPrice *const next_entry)
         : side_(side), price_(price), first_order_(first_order), prev_entry_(prev_entry), next_entry_(next_entry)
     {}
 

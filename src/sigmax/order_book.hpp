@@ -1,14 +1,14 @@
 #pragma once
 
+#include <boost/beast/core/role.hpp>
+#include <openssl/ssl.h>
+
 #include "client_response.hpp"
 #include "constraints.hpp"
-#include "log.hpp"
 #include "market_update.hpp"
 #include "me_order.hpp"
 #include "mempool.hpp"
 #include "order_type.hpp"
-#include <boost/beast/core/role.hpp>
-#include <openssl/ssl.h>
 
 namespace sigmax {
 class MatchingEngine;
@@ -42,8 +42,22 @@ public:
     }
 
     void Cancel(const ClientId client_id, const OrderId order_id, const TickerId ticker_id) noexcept;
-    void RemoveOrder(MEOrder* const order) noexcept;
+    void RemoveOrder(MEOrder *const order) noexcept;
     void RemoveOrdersAtPrice(const Side side, const Price price) noexcept;
+    Qty CheckForMatch(const ClientId client_id,
+        const OrderId order_id,
+        const TickerId ticker_id,
+        const Side side,
+        const Price price,
+        const Qty qty,
+        const Qty new_market_order_id);
+    void Match(const TickerId ticker_id,
+        const ClientId client_id,
+        const Side side,
+        const OrderId client_order_id,
+        const OrderId new_market_order_id,
+        MEOrder * const itr,
+        Qty *leaves_qty) noexcept;
 
 private:
     OrderId GenerateNewMarketOrderid() noexcept { return next_market_order_id_++; }
@@ -94,7 +108,7 @@ private:
                 target->prev_entry_->next_entry_ = new_orders_at_price;
                 target->prev_entry_ = new_orders_at_price;
                 if ((new_orders_at_price->side_ == Side::BUY && new_orders_at_price->price_ > best_orders_by_price->price_)
-                    || (new_orders_at_price->side_ == Side::SELL && new_orders_at_price->price_ < best_orders_by_price)) {
+                    || (new_orders_at_price->side_ == Side::SELL && new_orders_at_price->price_ < best_orders_by_price->price_)) {
                     target->next_entry_ = (target->next_entry_ == best_orders_by_price ? new_orders_at_price : target->next_entry_);
                     (new_orders_at_price->side_ == Side::BUY ? bids_by_price_ : asks_by_price_) = new_orders_at_price;
                 }

@@ -9,7 +9,7 @@ MatchingEngine::MatchingEngine(ClientRequestLFQueue *client_requests,
     MEMarketUpdateLFQueue *market_updates)
     : incoming_requests_(client_requests), outgoing_ogw_responses_(client_responses), outgoing_md_updates_(market_updates)
 {
-    for (size_t i{ 0 }; i < ticker_order_book_.size(); ++i) { ticker_order_book_[i] = new MEOrderBook(); }
+    for (size_t i{ 0 }; i < ticker_order_book_.size(); ++i) { ticker_order_book_[i] = new MEOrderBook(i, this); }
 }
 
 MatchingEngine::~MatchingEngine()
@@ -42,7 +42,7 @@ void MatchingEngine::Run() noexcept
         const MEClientRequest *const me_client_request{ incoming_requests_->GetNextToRead() };
         if (me_client_request) {
             LOG_INFO("Processing {}", me_client_request->ToString(*me_client_request));
-            ProcesCLientRequest(me_client_request);
+            ProcessClientRequest(me_client_request);
             incoming_requests_->UpdateReadIndex();
         }
     }
