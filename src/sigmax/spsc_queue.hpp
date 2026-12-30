@@ -21,7 +21,7 @@ public:
 
     /// @brief Contract: 1) get the next read pointer -> 2) consume/process the data, do not store it internally in the client -> 3) update
     /// the read index
-    T *GetNextToRead() const { return write_idx_ == read_idx_ ? nullptr : &data_[read_idx_]; }
+    T *GetNextToRead() { return write_idx_ == read_idx_ ? nullptr : &data_[read_idx_]; }
 
     /// @brief this step invalidates the pointer got from GetNextRead function
     void UpdateReadIndex() noexcept
