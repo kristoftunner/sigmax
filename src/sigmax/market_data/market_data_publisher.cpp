@@ -16,7 +16,7 @@ void MarketDataPublisher::Run()
             incremental_socket_.Send(market_update, sizeof(MEMarketUpdate));
             auto next_write{ snapshot_md_updates_.GetNextWriteTo() };
             next_write->seq_num_ = next_inc_seq_num_;
-            next_write->market_update = *market_update;
+            next_write->me_market_update_ = *market_update;
             snapshot_md_updates_.UpdateWriteIndex();
             ++next_inc_seq_num_;
         }

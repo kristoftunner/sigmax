@@ -3,7 +3,7 @@
 #include "constraints.hpp"
 #include "market_update.hpp"
 #include "snapshot_synthesizer.hpp"
-#include <thread>
+#include "thread_wrapper.hpp"
 
 namespace sigmax {
 class MarketDataPublisher

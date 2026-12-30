@@ -14,7 +14,7 @@ public:
         const int snapshot_port)
         : snapshot_md_updates_(market_updates), order_pool_(ME_MAX_ORDER_IDS)
     {
-        ASSERT(snpashot_socket_.Init(snapshot_ip, iface, snpashot_port, false) >= 0,
+        ASSERT(snapshot_socket_.Init(snapshot_ip, iface, snapshot_port, false) >= 0,
             fmt::format("Unable to create snapshot mcast socket, error: {}", std::string(std::strerror(errno))));
     }
     ~SnapshotSynthesizer();
