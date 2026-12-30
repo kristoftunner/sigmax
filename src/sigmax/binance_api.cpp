@@ -123,7 +123,7 @@ std::optional<std::int64_t> ParseFixed(const std::string_view &fp_number)
     /// Find the "." -> if not found, ret nullopt
     /// calculate the number: 10e8 * integer part + 10e(8 - partial part numbers) * partial part
     if (const std::size_t point_idx{ fp_number.find(".") }; point_idx != std::string_view::npos) {
-        int64 real_part{ 0 }, fractional_part{ 0 };
+        int64_t real_part{ 0 }, fractional_part{ 0 };
         const std::string_view real_part_str{ fp_number.substr(0, point_idx) };
         const std::string_view fractional_part_str{ fp_number.substr(point_idx + 1, fp_number.size() - (point_idx + 1)) };
         auto [_1, ec_real]{ std::from_chars(real_part_str.data(), real_part_str.data() + real_part_str.size(), real_part) };
@@ -133,11 +133,11 @@ std::optional<std::int64_t> ParseFixed(const std::string_view &fp_number)
         auto [_2,
             ec_fractional]{ std::from_chars(fractional_part_str.data(), fractional_part_str.data() + frac_decimals, fractional_part) };
         if ((ec_real == std::errc()) && (ec_fractional == std::errc())) {
-            int64 fractional_scale{ kFixedPointShift };
+            int64_t fractional_scale{ kFixedPointShift };
             for (std::size_t decimal{ 0 }; decimal < frac_decimals; ++decimal) { fractional_scale /= 10; }
-            const int64 real{ kFixedPointShift * real_part };
-            const int64 fractional{ fractional_scale * fractional_part };
-            const int64 result{ real + fractional };
+            const int64_t real{ kFixedPointShift * real_part };
+            const int64_t fractional{ fractional_scale * fractional_part };
+            const int64_t result{ real + fractional };
             return result;
         }
     }

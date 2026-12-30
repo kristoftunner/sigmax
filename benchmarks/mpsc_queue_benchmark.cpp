@@ -28,7 +28,7 @@ template<typename QueueSize> bool MpscQueueBenchmark::RunBenchmark(int producerC
     // constantly writing and reading from the queue
     auto writer = [](QueueType &queue, std::shared_future<void> &ready, const std::atomic<bool> &stop) -> Counters {
         BookDepthUpdate event{ .event_ts = 0,
-            .symbol = Symbol::BNBBTC,
+            .symbol = 0,
             .first_update_id = 0,
             .final_update_id = 0,
             .bids = { BidsAsks{ .price = 100, .quantity = 100 } },
