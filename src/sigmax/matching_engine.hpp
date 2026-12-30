@@ -3,7 +3,7 @@
 #include "client_request.hpp"
 #include "client_response.hpp"
 #include "log.hpp"
-#include "market_exchange.hpp"
+#include "market_update.hpp"
 
 namespace sigmax {
 class MatchingEngine final
