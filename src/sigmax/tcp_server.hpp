@@ -25,7 +25,7 @@ struct TCPServer
     TCPServer &operator=(TCPServer &&) = delete;
 
     void DefaultRecvCallback(TCPSocket *socket, Nanos rx_time) noexcept
-    { LOG_INFO("TCPServer::defaultRecvCallback() socket: {} len: {}", socket->fd_, socket->next_recv_valid_index_); }
+    { LOG_INFO("TCPServer::defaultRecvCallback() socket: {} len: {} at {}", socket->fd_, socket->next_recv_valid_index_, rx_time); }
 
     void DefaultRecvFinishedCallback() noexcept { LOG_INFO("TCPServer::defaultRecvFinishedBacllback()"); }
 

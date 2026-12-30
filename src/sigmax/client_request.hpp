@@ -31,6 +31,20 @@ struct MEClientRequest
         return ss.str();
     }
 };
+
+struct OMClientRequest
+{
+    size_t seq_num_{ 0 };
+    MEClientRequest me_client_request_;
+
+    static std::string ToString(const OMClientRequest &request)
+    {
+        std::stringstream ss;
+        ss << "OMClientRequest" << "[" << "seq::" << request.seq_num_ << " " << MEClientRequest::ToString(request.me_client_request_)
+           << "] ";
+        return ss.str();
+    }
+};
 #pragma pack(pop)
 
 using ClientRequestLFQueue = LFQueue<MEClientRequest>;

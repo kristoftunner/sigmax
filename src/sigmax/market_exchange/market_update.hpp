@@ -8,13 +8,24 @@
 namespace sigmax {
 
 #pragma pack(push, 1)
-enum class MarketUpdateType : uint8_t { INVALID = 0, ADD = 1, MODIFY = 2, CANCEL = 3, TRADE = 4 };
+enum class MarketUpdateType : uint8_t {
+    INVALID = 0,
+    CLEAR = 1,
+    ADD = 2,
+    MODIFY = 3,
+    CANCEL = 4,
+    TRADE = 5,
+    SNAPSHOT_START = 6,
+    SNAPSHOT_END = 7
+};
 
 inline std::string ConvertMarketUpdateTypeToString(const MarketUpdateType type)
 {
     switch (type) {
     case sigmax::MarketUpdateType::INVALID:
         return "INVALID";
+    case sigmax::MarketUpdateType::CLEAR:
+        return "CLEAR";
     case sigmax::MarketUpdateType::ADD:
         return "ADD";
     case sigmax::MarketUpdateType::MODIFY:
@@ -23,6 +34,10 @@ inline std::string ConvertMarketUpdateTypeToString(const MarketUpdateType type)
         return "CANCEL";
     case sigmax::MarketUpdateType::TRADE:
         return "TRADE";
+    case sigmax::MarketUpdateType::SNAPSHOT_START:
+        return "SNAPSHOT_START";
+    case sigmax::MarketUpdateType::SNAPSHOT_END:
+        return "SNAPSHOT_END";
     default:
         return "UNKOWN";
     }
@@ -48,7 +63,24 @@ struct MEMarketUpdate
         return ss.str();
     }
 };
+
+/// @brief Market participant POD type
+struct MDPMarketUpdate
+{
+    size_t seq_num_{ 0 };
+    MEMarketUpdate me_market_update_;
+
+    static std::string ToString(const MDPMarketUpdate &market_update)
+    {
+        std::stringstream ss;
+        ss << "MDPMarketUpdate" << "[" << "seq:" << market_update.seq_num_ << " "
+           << MEMarketUpdate::ToString(market_update.me_market_update_) << "] ";
+        return ss.str();
+    }
+
+};
 #pragma pack(pop)
 
 using MEMarketUpdateLFQueue = LFQueue<MEMarketUpdate>;
+using MDPMarketUpdateLFQueue = LFQueue<MDPMarketUpdate>;
 }// namespace sigmax

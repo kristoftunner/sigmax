@@ -4,7 +4,7 @@
 #include "client_request.hpp"
 #include "client_response.hpp"
 #include "constraints.hpp"
-#include "market_exchange.hpp"
+#include "market_update.hpp"
 #include "matching_engine.hpp"
 #include "sigmax_exit_codes.hpp"
 using namespace sigmax;

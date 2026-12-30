@@ -34,6 +34,20 @@ struct MEClientResponse
         return ss.str();
     }
 };
+
+struct OMClientResponse
+{
+    size_t seq_num_{ 0 };
+    MEClientResponse me_client_response_;
+
+    static std::string ToString(const OMClientResponse &response)
+    {
+        std::stringstream ss;
+        ss << "OMClientResponse" << "[" << "seq::" << response.seq_num_ << " " << MEClientResponse::ToString(response.me_client_response_)
+           << "] ";
+        return ss.str();
+    }
+};
 #pragma pack(pop)
 
 using ClientResposeLFQueue = LFQueue<MEClientResponse>;
