@@ -11,10 +11,11 @@ add_library(
     client_response.cpp
     market_exchange/me_order.cpp
     market_exchange/matching_engine.cpp
+    market_data/market_data_publisher.cpp
     order_server/order_server.cpp
     mempool.cpp
     order_type.cpp)
-target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/market_exchange)
+  target_include_directories(sigmax PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/market_exchange ${CMAKE_CURRENT_SOURCE_DIR}/market_data ${CMAKE_CURRENT_SOURCE_DIR}/order_server)
 target_link_libraries(
     sigmax
     PUBLIC fmt::fmt
