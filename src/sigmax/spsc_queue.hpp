@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "helpers.hpp"
+#include "log.hpp"
 
 namespace sigmax {
 
@@ -27,7 +28,7 @@ public:
     void UpdateReadIndex() noexcept
     {
         read_idx_ = (read_idx_ + 1) % data_.size();
-        ASSERT(num_elements_ != 0, fmt::format("Read an invalid in: {}", std::to_string(pthread_self())));
+        FAIL_FATAL(num_elements_ != 0, SigmaxExitCodes::INTERNAL_ERROR, "Read an invalid in: {}", pthread_self());
         num_elements_--;
     }
 

@@ -77,8 +77,10 @@ private:
                     next_outgoing_seq_num_,
                     MEClientResponse::ToString(*client_response));
 
-                ASSERT(cid_tcp_socket_[static_cast<size_t>(client_response->client_id_)] != nullptr,
-                    fmt::format("Dont have a TCPSocket for ClientId: {}", client_response->client_id_));
+                FAIL_FATAL(cid_tcp_socket_[static_cast<size_t>(client_response->client_id_)] != nullptr,
+                    SigmaxExitCodes::INTERNAL_ERROR,
+                    "Dont have a TCPSocket for ClientId: {}",
+                    client_response->client_id_);
                 cid_tcp_socket_[static_cast<size_t>(client_response->client_id_)]->Send(
                     &next_outgoing_seq_num_, sizeof(next_outgoing_seq_num_));
                 cid_tcp_socket_[static_cast<size_t>(client_response->client_id_)]->Send(client_response, sizeof(MEClientResponse));

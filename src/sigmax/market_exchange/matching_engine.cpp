@@ -2,6 +2,7 @@
 
 #include "client_request.hpp"
 #include "thread_wrapper.hpp"
+#include "log.hpp"
 
 namespace sigmax {
 MatchingEngine::MatchingEngine(ClientRequestLFQueue *client_requests,
@@ -30,7 +31,9 @@ MatchingEngine::~MatchingEngine()
 void MatchingEngine::Start()
 {
     run_ = true;
-    ASSERT(CreateThread(-1, "Excahnge/MatchingEngine", [this]() { Run(); }) != nullptr, "Failed to start MatchingEngine thread");
+    FAIL_FATAL(CreateThread(-1, "Excahnge/MatchingEngine", [this]() { Run(); }) != nullptr,
+        SigmaxExitCodes::INIT_ERROR,
+        "Failed to start MatchingEngine thread");
 }
 
 void MatchingEngine::Stop() noexcept { run_ = false; }

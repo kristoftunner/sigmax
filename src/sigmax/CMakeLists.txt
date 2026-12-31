@@ -2,10 +2,12 @@ add_library(
     sigmax STATIC
     binance_api.cpp
     log.cpp
+    sigmax_exit_codes.cpp
     mpsc_queue.cpp
     thread_wrapper.cpp
     socket_utils.cpp
     tcp_socket.cpp
+    mcast_socket.cpp
     tcp_server.cpp
     client_request.cpp
     client_response.cpp

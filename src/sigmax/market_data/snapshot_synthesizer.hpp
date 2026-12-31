@@ -3,6 +3,8 @@
 #include "constraints.hpp"
 #include "market_update.hpp"
 #include "mempool.hpp"
+#include "log.hpp"
+#include "mcast_socket.hpp"
 
 namespace sigmax {
 class SnapshotSynthesizer
@@ -14,8 +16,10 @@ public:
         const int snapshot_port)
         : snapshot_md_updates_(market_updates), order_pool_(ME_MAX_ORDER_IDS)
     {
-        ASSERT(snapshot_socket_.Init(snapshot_ip, iface, snapshot_port, false) >= 0,
-            fmt::format("Unable to create snapshot mcast socket, error: {}", std::string(std::strerror(errno))));
+        FAIL_FATAL(snapshot_socket_.Init(snapshot_ip, iface, snapshot_port, false) >= 0,
+            SigmaxExitCodes::INIT_ERROR,
+            "Unable to create snapshot mcast socket, error: {}",
+            std::strerror(errno));
     }
     ~SnapshotSynthesizer();
 

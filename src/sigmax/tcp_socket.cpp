@@ -2,6 +2,7 @@
 #include "helpers.hpp"
 #include "socket_utils.hpp"
 #include <sys/socket.h>
+#include "log.hpp"
 
 namespace sigmax {
 
@@ -98,7 +99,7 @@ bool TCPSocket::SendAndRecv()
 
         LOG_INFO("send socket: {} len:{}", fd_, n);
         n_send -= static_cast<size_t>(n);
-        ASSERT(n == n_send_this_msg, "Dont support partial length yet.");
+        FAIL_FATAL(n == n_send_this_msg, SigmaxExitCodes::INTERNAL_ERROR, "Dont support partial length yet.");
     }
     next_send_valid_index_ = 0;
 

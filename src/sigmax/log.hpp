@@ -1,4 +1,5 @@
 #pragma once
+#include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -23,6 +24,25 @@ namespace sigmax {
 #define LOG_WARN(...) ::sigmax::Logger::GetLogger()->warn(__VA_ARGS__)
 #define LOG_ERROR(...) ::sigmax::Logger::GetLogger()->error(__VA_ARGS__)
 #define LOG_FATAL(...) ::sigmax::Logger::GetLogger()->critical(__VA_ARGS__)
+
+/// @brief Terminate the process if @p cond is false (an unrecoverable runtime error, active in every build type).
+/// @details Logs @p cond, file, line, @p exit_code and the fmt-formatted message with LOG_FATAL, flushes the log,
+///          then exits with @p exit_code (a SigmaxExitCodes). In debug builds (NDEBUG not defined) it asserts first,
+///          so a debugger stops at the failure; without a debugger that aborts (SIGABRT) instead of using @p exit_code.
+///          The message is only formatted on failure. Usage:
+///          FAIL_FATAL(fd >= 0, SigmaxExitCodes::INIT_ERROR, "socket() failed: {}", std::strerror(errno));
+#define FAIL_FATAL(cond, exit_code, ...)                     \
+    do {                                                     \
+        if (!(cond)) [[unlikely]] {                          \
+            LOG_FATAL("FAIL_FATAL({}) at {}:{} exit code {}: {}", \
+                #cond,                                       \
+                __FILE__,                                    \
+                __LINE__,                                    \
+                exit_code,                                   \
+                fmt::format(__VA_ARGS__));                   \
+            ::sigmax::FatalExit(exit_code);                  \
+        }                                                    \
+    } while (0)
 
 class Logger
 {
@@ -58,4 +78,12 @@ private:
     static std::shared_ptr<spdlog::logger> s_logger;
     static inline bool s_initialized{ false };
 };
+
+/// @brief Exit path of FAIL_FATAL: flush the log, assert in debug builds, then _Exit with @p code.
+[[noreturn]] inline void FatalExit(const SigmaxExitCodes code) noexcept
+{
+    Logger::GetLogger()->flush();
+    assert(false && "FAIL_FATAL reached, see the log for details");
+    std::_Exit(AsInt(code));
+}
 }// namespace sigmax
