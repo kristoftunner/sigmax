@@ -5,12 +5,15 @@
 #include "helpers.hpp"
 #include "market_update.hpp"
 #include "order_type.hpp"
+#include "log.hpp"
 
 namespace sigmax {
 void SnapshotSynthesizer::Start()
 {
     run_ = true;
-    ASSERT(CreateThread(-1, "Exchange/SnapshotSynthesizer", [this]() { Run(); }) != nullptr, "Failed to start SnapshotSynthesizer thread.");
+    FAIL_FATAL(CreateThread(-1, "Exchange/SnapshotSynthesizer", [this]() { Run(); }) != nullptr,
+        SigmaxExitCodes::INIT_ERROR,
+        "Failed to start SnapshotSynthesizer thread.");
 }
 SnapshotSynthesizer::~SnapshotSynthesizer() { Stop(); }
 
@@ -21,25 +24,26 @@ void SnapshotSynthesizer::AddToSnapshot(const MDPMarketUpdate *market_update)
     switch (me_market_update.type_) {
     case sigmax::MarketUpdateType::ADD: {
         auto order{ orders->at(me_market_update.order_id_) };
-        ASSERT(order == nullptr,
-            fmt::format("Receieved: {}, but order already exists: {}",
-                MEMarketUpdate::ToString(me_market_update),
-                (order ? MEMarketUpdate::ToString(*order) : " ")));
+        FAIL_FATAL(order == nullptr,
+            SigmaxExitCodes::INTERNAL_ERROR,
+            "Receieved: {}, but order already exists: {}",
+            MEMarketUpdate::ToString(me_market_update),
+            (order ? MEMarketUpdate::ToString(*order) : " "));
         orders->at(me_market_update.order_id_) = order_pool_.allocate(me_market_update);
     } break;
     case MarketUpdateType::MODIFY: {
         auto order{ orders->at(me_market_update.order_id_) };
-        ASSERT(order != nullptr, "Expecting existing order");
-        ASSERT(order->side_ == me_market_update.side_, "Expecting existing order match new one");
+        FAIL_FATAL(order != nullptr, SigmaxExitCodes::INTERNAL_ERROR, "Expecting existing order");
+        FAIL_FATAL(order->side_ == me_market_update.side_, SigmaxExitCodes::INTERNAL_ERROR, "Expecting existing order match new one");
 
         order->qty_ = me_market_update.qty_;
         order->price_ = me_market_update.price_;
     } break;
     case MarketUpdateType::CANCEL: {
         auto order{ orders->at(me_market_update.order_id_) };
-        ASSERT(order != nullptr, "Expecting existing order");
-        ASSERT(order->order_id_ == me_market_update.order_id_, "Expecting existing order match the new one");
-        ASSERT(order->side_ == me_market_update.side_, "Expecting existing order match new one");
+        FAIL_FATAL(order != nullptr, SigmaxExitCodes::INTERNAL_ERROR, "Expecting existing order");
+        FAIL_FATAL(order->order_id_ == me_market_update.order_id_, SigmaxExitCodes::INTERNAL_ERROR, "Expecting existing order match the new one");
+        FAIL_FATAL(order->side_ == me_market_update.side_, SigmaxExitCodes::INTERNAL_ERROR, "Expecting existing order match new one");
         order_pool_.free(order);
         orders->at(me_market_update.order_id_) = nullptr;
 
@@ -52,7 +56,7 @@ void SnapshotSynthesizer::AddToSnapshot(const MDPMarketUpdate *market_update)
         break;
     }
 
-    ASSERT(market_update->seq_num == last_inc_seq_num_ + 1, "Expected incremental seq_nums to increase");
+    FAIL_FATAL(market_update->seq_num == last_inc_seq_num_ + 1, SigmaxExitCodes::INTERNAL_ERROR, "Expected incremental seq_nums to increase");
     last_inc_seq_num_ = market_update->seq_num_;
 }
 

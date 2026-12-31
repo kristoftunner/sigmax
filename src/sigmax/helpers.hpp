@@ -30,15 +30,6 @@ template<auto ConvertFn> struct ConverterFormatter : fmt::formatter<std::string_
     { return fmt::formatter<std::string_view>::format(std::invoke(ConvertFn, value), ctx); }
 };
 
-inline void ASSERT(bool cond, const std::string& msg) noexcept
-{
-    if(!cond)
-    {
-        std::cerr << msg << std::endl;
-        std::_Exit(-1);
-    }
-}
-
 inline auto GetCurrentNanos() noexcept
 { return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count(); }
 

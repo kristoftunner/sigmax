@@ -1,5 +1,6 @@
 #include "order_server.hpp"
 #include <thread>
+#include "log.hpp"
 
 namespace sigmax {
 OrderServer::OrderServer(ClientRequestLFQueue *client_requests,
@@ -26,7 +27,7 @@ void OrderServer::Start()
     run_ = true;
     tcp_server_.Listen(iface_, port_);
 
-    ASSERT(CreateThread(-1, "Exchange/OrderServer", [this]() { Run(); }) != nullptr, "Failed to start OrderServer thread.");
+    FAIL_FATAL(CreateThread(-1, "Exchange/OrderServer", [this]() { Run(); }) != nullptr, SigmaxExitCodes::INIT_ERROR, "Failed to start OrderServer thread.");
 }
 
 void OrderServer::Stop() { run_ = false; }

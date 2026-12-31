@@ -4,6 +4,7 @@
 #include <cstring>
 #include <filesystem>
 #include <sys/socket.h>
+#include "log.hpp"
 
 namespace sigmax {
 void TCPServer::Destroy()
@@ -17,11 +18,14 @@ void TCPServer::Listen(const std::string &iface, int port)
 {
     Destroy();
     efd_ = epoll_create(1);
-    /// TODO: rework this ASSERT functionality, this is basically a fail on error
-    ASSERT(efd_ >= 0, fmt::format("epoll_create() failed with error: {}", std::strerror(errno)));
-    ASSERT(listener_socket_.Connect("", iface, port, true) >= 0,
-        fmt::format("Listener socket failed to connect on iface:{} port: {}; error: {}", iface, port, std::strerror(errno)));
-    ASSERT(EpollAdd(&listener_socket_), fmt::format("Failed to setup epoll for socket: {}", listener_socket_.fd_));
+    FAIL_FATAL(efd_ >= 0, SigmaxExitCodes::INIT_ERROR, "epoll_create() failed with error: {}", std::strerror(errno));
+    FAIL_FATAL(listener_socket_.Connect("", iface, port, true) >= 0,
+        SigmaxExitCodes::INIT_ERROR,
+        "Listener socket failed to connect on iface:{} port: {}; error: {}",
+        iface,
+        port,
+        std::strerror(errno));
+    FAIL_FATAL(EpollAdd(&listener_socket_), SigmaxExitCodes::INIT_ERROR, "Failed to setup epoll for socket: {}", listener_socket_.fd_);
 }
 
 bool TCPServer::EpollAdd(TCPSocket *socket)
@@ -101,13 +105,13 @@ void TCPServer::Poll() noexcept
         const int fd = accept(listener_socket_.fd_, reinterpret_cast<sockaddr *>(&addr), &addr_len);
         if (fd == -1) { break; }
 
-        ASSERT(SetNonBlocking(fd) && SetNoDelay(fd), fmt::format("Failed to set non-blocking or no-delay on socket: {}", fd));
+        FAIL_FATAL(SetNonBlocking(fd) && SetNoDelay(fd), SigmaxExitCodes::INTERNAL_ERROR, "Failed to set non-blocking or no-delay on socket: {}", fd);
         LOG_INFO("Accepted socket: {}", fd);
 
         TCPSocket *socket{ new TCPSocket() };
         socket->fd_ = fd;
         socket->recv_callback_ = recv_callback_;
-        ASSERT(EpollAdd(socket), fmt::format("Unable to add socket, error:{}", std::strerror(errno)));
+        FAIL_FATAL(EpollAdd(socket), SigmaxExitCodes::INTERNAL_ERROR, "Unable to add socket, error:{}", std::strerror(errno));
 
         if (std::find(sockets_.begin(), sockets_.end(), socket) == sockets_.end()) { sockets_.push_back(socket); }
         if (std::find(receive_sockets_.begin(), receive_sockets_.end(), socket) == receive_sockets_.end()) {

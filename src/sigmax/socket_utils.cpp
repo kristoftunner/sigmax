@@ -141,7 +141,30 @@ int CreateSocket(const std::string &t_ip,
     return fd;
 }
 
-bool Join(const int fd, std::string &ip, const std::string &iface, const int port) {}
+bool Join(const int fd, const std::string &ip, const std::string &iface, const int port)
+{
+    ip_mreq mreq{};
+
+    if (inet_pton(AF_INET, ip.c_str(), &mreq.imr_multiaddr) != 1) {
+        LOG_ERROR("Join: {} is not a valid IP address", ip);
+        return false;
+    }
+
+    mreq.imr_interface.s_addr = htonl(INADDR_ANY);
+    if (!iface.empty()) {
+        const auto iface_ip{ GetIfaceIP(iface) };
+        if (inet_pton(AF_INET, iface_ip.c_str(), &mreq.imr_interface) != 1) {
+            LOG_ERROR("Join: no IPv4 address for iface: {}", iface);
+            return false;
+        }
+    }
+
+    if (setsockopt(fd, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) != -1) {
+        LOG_ERROR("Join: IP_ADD_MEMBERSHIP failed on iface: {} ip: {} with socket: {}", iface, ip, fd);
+        return false;
+    }
+    return true;
+}
 
 bool SetSOTimestamp(const int fd)
 {

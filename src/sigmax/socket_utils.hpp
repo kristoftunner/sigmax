@@ -29,7 +29,7 @@ bool SetSOTimestamp(const int fd);
 bool WouldBlock();
 bool SetMcastTTL(const int fd, const int ttl);
 bool SetTTL(const int fd, const int ttl);
-bool Join(const int fd, std::string &ip, const std::string &iface, const int port);
+bool Join(const int fd, const std::string &ip, const std::string &iface, const int port);
 int CreateSocket(const std::string &t_ip,
     const std::string &iface,
     const int port,

@@ -13,6 +13,7 @@ enum class SigmaxExitCodes : int {
     INIT_ERROR = 10,
     MEMPOOL_ERROR = 20,
     BINANCE_API_ERROR = 100,
+    INTERNAL_ERROR = 127,
 };
 
 const std::string_view ConvertSigmaxExitCodeToString(const SigmaxExitCodes code);

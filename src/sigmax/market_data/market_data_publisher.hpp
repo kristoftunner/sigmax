@@ -4,6 +4,7 @@
 #include "market_update.hpp"
 #include "snapshot_synthesizer.hpp"
 #include "thread_wrapper.hpp"
+#include "log.hpp"
 
 namespace sigmax {
 class MarketDataPublisher
@@ -17,8 +18,10 @@ public:
         const int incremental_port)
         : outgoing_md_updates_(outgoing_md_updates), snapshot_md_updates_(ME_MAX_MARKET_UPDATES), run_{ false }
     {
-        ASSERT(incremental_socket_.Init(incremental_ip, iface, incremental_port, false) >= 0,
-            fmt::format("Unable to create incremental mcast socket, error: {}", std::string(std::strerror(errno))));
+        FAIL_FATAL(incremental_socket_.Init(incremental_ip, iface, incremental_port, false) >= 0,
+            SigmaxExitCodes::INIT_ERROR,
+            "Unable to create incremental mcast socket, error: {}",
+            std::strerror(errno));
         snapshot_synthesizer_ = new SnapshotSynthesizer(&snapshot_md_updates_, iface, snapshot_ip, snapshot_port);
         ;
     }
@@ -36,7 +39,9 @@ public:
     {
         run_ = true;
 
-        ASSERT(CreateThread(-1, "Exchange/MarketDataPublisher", [this]() { Run(); }) != nullptr, "Failed to start MarketData thread.");
+        FAIL_FATAL(CreateThread(-1, "Exchange/MarketDataPublisher", [this]() { Run(); }) != nullptr,
+            SigmaxExitCodes::INIT_ERROR,
+            "Failed to start MarketData thread.");
 
         snapshot_synthesizer_->Start();
     }
