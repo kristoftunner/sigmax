@@ -1,8 +1,8 @@
 #include "tcp_socket.hpp"
 #include "helpers.hpp"
+#include "log.hpp"
 #include "socket_utils.hpp"
 #include <sys/socket.h>
-#include "log.hpp"
 
 namespace sigmax {
 
@@ -32,7 +32,7 @@ int TCPSocket::Connect(const std::string &ip, const std::string &iface, int port
     Destroy();
     fd_ = CreateSocket(ip, iface, port, false, false, is_listening, 0, true);
     in_in_addr_.sin_addr.s_addr = INADDR_ANY;
-    in_in_addr_.sin_port = htons(port);
+    in_in_addr_.sin_port = htons(static_cast<uint16_t>(port));
     in_in_addr_.sin_family = AF_INET;
 
     return fd_;
@@ -66,7 +66,7 @@ bool TCPSocket::SendAndRecv()
 
     const auto n_rcv{ recvmsg(fd_, &msg, MSG_DONTWAIT) };
     if (n_rcv > 0) {
-        next_recv_valid_index_ += n_rcv;
+        next_recv_valid_index_ += static_cast<size_t>(n_rcv);
         Nanos kernel_time{ 0 };
         timeval time_kernel;
         if (cmsg->cmsg_level == SOL_SOCKET && cmsg->cmsg_type == SCM_TIMESTAMP && cmsg->cmsg_len == CMSG_LEN(sizeof(time_kernel))) {
@@ -87,9 +87,9 @@ bool TCPSocket::SendAndRecv()
 
     size_t n_send{ std::min(kTCPBufferSize, next_send_valid_index_) };
     while (n_send > 0) {
-        auto n_send_this_msg{ std::min(static_cast<size_t>(next_send_valid_index_), n_send) };
+        size_t n_send_this_msg{ std::min(static_cast<size_t>(next_send_valid_index_), n_send) };
         const int flags{ MSG_DONTWAIT | MSG_NOSIGNAL | (n_send_this_msg < n_send ? MSG_MORE : 0) };
-        auto n = ::send(fd_, send_buffer_, n_send_this_msg, flags);
+        ssize_t n = ::send(fd_, send_buffer_, n_send_this_msg, flags);
         if (n < 0) {
             if (!WouldBlock()) {
                 send_disconnected_ = true;
@@ -99,7 +99,7 @@ bool TCPSocket::SendAndRecv()
 
         LOG_INFO("send socket: {} len:{}", fd_, n);
         n_send -= static_cast<size_t>(n);
-        FAIL_FATAL(n == n_send_this_msg, SigmaxExitCodes::INTERNAL_ERROR, "Dont support partial length yet.");
+        FAIL_FATAL(n == static_cast<ssize_t>(n_send_this_msg), SigmaxExitCodes::INTERNAL_ERROR, "Dont support partial length yet.");
     }
     next_send_valid_index_ = 0;
 
