@@ -2,7 +2,7 @@
 #include "order_type.hpp"
 
 namespace sigmax {
-std::string ClientResponseTypeToString(const ClientResponseType type)
+std::string ConvertClientResponseTypeToString(const ClientResponseType type)
 {
     switch (type) {
     case sigmax::ClientResponseType::INVALID:

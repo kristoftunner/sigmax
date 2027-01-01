@@ -32,7 +32,7 @@ private:
             size_t i{ 0 };
             for (; i + sizeof(OMClientRequest) <= socket->next_recv_valid_index_; i += sizeof(OMClientRequest)) {
                 const OMClientRequest *const request{ reinterpret_cast<const OMClientRequest *const>(socket->recv_buffer_ + i) };
-                LOG_INFO("Received {}", OMClientRequest::ToString(*request));
+                LOG_INFO("Received {}", *request);
                 if (cid_tcp_socket_[static_cast<size_t>(request->me_client_request_.client_id_)] == nullptr) {
                     cid_tcp_socket_[static_cast<size_t>(request->me_client_request_.client_id_)] = socket;
                 }
@@ -75,7 +75,7 @@ private:
                 LOG_INFO("Processing cid:{} seq:{} {}",
                     client_response->client_id_,
                     next_outgoing_seq_num_,
-                    MEClientResponse::ToString(*client_response));
+                    *client_response);
 
                 FAIL_FATAL(cid_tcp_socket_[static_cast<size_t>(client_response->client_id_)] != nullptr,
                     SigmaxExitCodes::INTERNAL_ERROR,

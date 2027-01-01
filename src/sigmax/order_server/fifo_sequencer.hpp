@@ -29,7 +29,7 @@ public:
         for (size_t i{ 0UL }; i < pending_size_; ++i) {
             const auto &client_request{ pending_client_requests_.at(i) };
             LOG_INFO(
-                "Writing RX: {} Req: {} to FIFO", client_request.recv_time_, client_request.request_.ToString(client_request.request_));
+                "Writing RX: {} Req: {} to FIFO", client_request.recv_time_, client_request.request_);
 
             MEClientRequest *const next_write{ incoming_requests_->GetNextWriteTo() };
             *next_write = std::move(client_request.request_);

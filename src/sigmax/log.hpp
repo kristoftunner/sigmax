@@ -16,17 +16,20 @@
 namespace sigmax {
 
 // TODO: create a logger for each module at some point
-// TODO: add __LINE__ __FILE__ and __FUNCTION__ macros, set up spdlog 
 // The init check lives in GetLogger() so every macro gets it and the macros stay single expressions
-// (safe inside unbraced if/else).
-#define LOG_DEBUG(...) ::sigmax::Logger::GetLogger()->debug(__VA_ARGS__)
-#define LOG_INFO(...) ::sigmax::Logger::GetLogger()->info(__VA_ARGS__)
-#define LOG_WARN(...) ::sigmax::Logger::GetLogger()->warn(__VA_ARGS__)
-#define LOG_ERROR(...) ::sigmax::Logger::GetLogger()->error(__VA_ARGS__)
-#define LOG_FATAL(...) ::sigmax::Logger::GetLogger()->critical(__VA_ARGS__)
+// (safe inside unbraced if/else). The call site's file/line/function are passed as spdlog::source_loc
+// so the pattern set in Logger::Init() can print them (%s, %#, %!).
+#define SIGMAX_LOG_AT(level, ...)          \
+    ::sigmax::Logger::GetLogger()->log(    \
+        ::spdlog::source_loc{ __FILE__, __LINE__, SPDLOG_FUNCTION }, level, __VA_ARGS__)
+#define LOG_DEBUG(...) SIGMAX_LOG_AT(::spdlog::level::debug, __VA_ARGS__)
+#define LOG_INFO(...) SIGMAX_LOG_AT(::spdlog::level::info, __VA_ARGS__)
+#define LOG_WARN(...) SIGMAX_LOG_AT(::spdlog::level::warn, __VA_ARGS__)
+#define LOG_ERROR(...) SIGMAX_LOG_AT(::spdlog::level::err, __VA_ARGS__)
+#define LOG_FATAL(...) SIGMAX_LOG_AT(::spdlog::level::critical, __VA_ARGS__)
 
 /// @brief Terminate the process if @p cond is false (an unrecoverable runtime error, active in every build type).
-/// @details Logs @p cond, file, line, @p exit_code and the fmt-formatted message with LOG_FATAL, flushes the log,
+/// @details Logs @p cond, @p exit_code and the fmt-formatted message with LOG_FATAL, flushes the log,
 ///          then exits with @p exit_code (a SigmaxExitCodes). In debug builds (NDEBUG not defined) it asserts first,
 ///          so a debugger stops at the failure; without a debugger that aborts (SIGABRT) instead of using @p exit_code.
 ///          The message is only formatted on failure. Usage:
@@ -34,10 +37,8 @@ namespace sigmax {
 #define FAIL_FATAL(cond, exit_code, ...)                     \
     do {                                                     \
         if (!(cond)) [[unlikely]] {                          \
-            LOG_FATAL("FAIL_FATAL({}) at {}:{} exit code {}: {}", \
+            LOG_FATAL("FAIL_FATAL({}) exit code {}: {}",     \
                 #cond,                                       \
-                __FILE__,                                    \
-                __LINE__,                                    \
                 exit_code,                                   \
                 fmt::format(__VA_ARGS__));                   \
             ::sigmax::FatalExit(exit_code);                  \

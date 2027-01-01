@@ -2,6 +2,7 @@
 
 #include <sstream>
 
+#include "helpers.hpp"
 #include "order_type.hpp"
 #include "spsc_queue.hpp"
 
@@ -53,3 +54,9 @@ struct OMClientResponse
 using ClientResposeLFQueue = LFQueue<MEClientResponse>;
 
 }// namespace sigmax
+template<> struct fmt::formatter<sigmax::MEClientResponse> : sigmax::ConverterFormatter<sigmax::MEClientResponse::ToString>
+{
+};
+template<> struct fmt::formatter<sigmax::OMClientResponse> : sigmax::ConverterFormatter<sigmax::OMClientResponse::ToString>
+{
+};

@@ -16,20 +16,17 @@ McastSocket::McastSocket()
 }
 int McastSocket::Init(const std::string &iface, const std::string &ip, const int port, const bool is_listening)
 {
-    if(state_ != McastSocketState::Uninitialized){
-        Leave();
-    }
+    if (state_ != McastSocketState::Uninitialized) { Leave(); }
     fd_ = CreateSocket(ip, iface, port, true, false, is_listening, 0, false);
     state_ = fd_ != -1 ? McastSocketState::Initialized : McastSocketState::Uninitialized;
     return fd_;
 }
-bool McastSocket::JoinM(const std::string &ip) { 
-    const std::string iface{""};
-    return Join(fd_, ip, iface, 0); }
+bool McastSocket::JoinM(const std::string &ip, const std::string &iface, const int port) { return Join(fd_, ip, iface, port); }
+
 bool McastSocket::Leave()
 {
     const int ret{ close(fd_) };
-    if (ret) { LOG_ERROR("Failed to leave UDP subscription, error: {}", std::string(std::strerror(errno))); }
+    if (ret) { LOG_ERROR("Failed to leave UDP subscription, error: {}", std::strerror(errno)); }
     fd_ = -1;
     return ret;
 }
@@ -40,7 +37,7 @@ bool McastSocket::SendAndRecv()
         fd_, reinterpret_cast<void *>(recv_buffer_[recv_valid_idx_]), kMcastBufferSize - recv_valid_idx_, MSG_DONTWAIT) };
     if (bytes_read == -1) {
         /// TODO: harden
-        LOG_ERROR("Recv failed with: {}", std::string(strerror(errno)));
+        LOG_ERROR("Recv failed with: {}", strerror(errno));
     } else if (bytes_read > 0) {
         /// TODO: harden
         recv_valid_idx_ += static_cast<size_t>(bytes_read);

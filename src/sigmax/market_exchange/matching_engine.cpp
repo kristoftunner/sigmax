@@ -44,7 +44,7 @@ void MatchingEngine::Run() noexcept
     while (run_) {
         const MEClientRequest *const me_client_request{ incoming_requests_->GetNextToRead() };
         if (me_client_request) {
-            LOG_INFO("Processing {}", me_client_request->ToString(*me_client_request));
+            LOG_INFO("Processing {}", *me_client_request);
             ProcessClientRequest(me_client_request);
             incoming_requests_->UpdateReadIndex();
         }

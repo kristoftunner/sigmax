@@ -2,6 +2,7 @@
 
 #include <sstream>
 
+#include "helpers.hpp"
 #include "order_type.hpp"
 #include "spsc_queue.hpp"
 
@@ -84,3 +85,9 @@ struct MDPMarketUpdate
 using MEMarketUpdateLFQueue = LFQueue<MEMarketUpdate>;
 using MDPMarketUpdateLFQueue = LFQueue<MDPMarketUpdate>;
 }// namespace sigmax
+template<> struct fmt::formatter<sigmax::MEMarketUpdate> : sigmax::ConverterFormatter<sigmax::MEMarketUpdate::ToString>
+{
+};
+template<> struct fmt::formatter<sigmax::MDPMarketUpdate> : sigmax::ConverterFormatter<sigmax::MDPMarketUpdate::ToString>
+{
+};

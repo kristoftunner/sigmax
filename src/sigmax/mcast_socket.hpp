@@ -19,7 +19,7 @@ struct McastSocket
     enum class McastSocketState : uint8_t { Uninitialized = 0, Initialized = 1, Subscribed = 2, Error = 3 };
 
     int Init(const std::string &iface, const std::string &ip, const int port, const bool is_listening);
-    bool JoinM(const std::string &ip);
+    bool JoinM(const std::string &ip, const std::string& iface, const int port);
     bool Leave();
     bool SendAndRecv();
     void Send(const void *const data, const size_t size) noexcept;

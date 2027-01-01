@@ -27,8 +27,8 @@ void SnapshotSynthesizer::AddToSnapshot(const MDPMarketUpdate *market_update)
         FAIL_FATAL(order == nullptr,
             SigmaxExitCodes::INTERNAL_ERROR,
             "Receieved: {}, but order already exists: {}",
-            MEMarketUpdate::ToString(me_market_update),
-            (order ? MEMarketUpdate::ToString(*order) : " "));
+            me_market_update,
+            *order);
         orders->at(me_market_update.order_id_) = order_pool_.allocate(me_market_update);
     } break;
     case MarketUpdateType::MODIFY: {
@@ -64,7 +64,7 @@ void SnapshotSynthesizer::PublishSnapshot()
 {
     size_t snapshot_size{0};
     const MDPMarketUpdate start_market_update{snapshot_size++, {MarketUpdateType::SNAPSHOT_START, last_inc_seq_num_}};
-    LOG_INFO("{} ", MDPMarketUpdate::ToString(start_market_update));
+    LOG_INFO("{} ", start_market_update);
     snapshot_socket_.Send(&start_market_update, sizeof(start_market_update));
 
     for (size_t ticker_id{ 0 }; ticker_id < ticker_orders_.size(); ++ticker_id) {
@@ -99,7 +99,7 @@ void SnapshotSynthesizer::Run()
     {
         for(MDPMarketUpdate* market_update{snapshot_md_updates_->GetNextToRead()}; snapshot_md_updates_->size() && market_update; market_update = snapshot_md_updates_->GetNextToRead())
         {
-            LOG_INFO("Processing market update:{}", MDPMarketUpdate::ToString(*market_update));
+            LOG_INFO("Processing market update:{}", *market_update);
             AddToSnapshot(market_update);
             snapshot_md_updates_->UpdateReadIndex();
         }

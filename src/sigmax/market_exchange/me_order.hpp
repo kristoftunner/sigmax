@@ -5,6 +5,7 @@
 #include <sstream>
 
 #include "constraints.hpp"
+#include "helpers.hpp"
 #include "order_type.hpp"
 
 namespace sigmax {
@@ -57,3 +58,9 @@ struct MEOrdersAtPrice
 };
 using OrdersAtPriceHashMap = std::array<MEOrdersAtPrice *, ME_MAX_PRICE_LEVELS>;
 }// namespace sigmax
+template<> struct fmt::formatter<sigmax::MEOrder> : sigmax::ConverterFormatter<sigmax::MEOrder::ToString>
+{
+};
+template<> struct fmt::formatter<sigmax::MEOrdersAtPrice> : sigmax::ConverterFormatter<sigmax::MEOrdersAtPrice::ToString>
+{
+};

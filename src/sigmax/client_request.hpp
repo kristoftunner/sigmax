@@ -53,3 +53,6 @@ using ClientRequestLFQueue = LFQueue<MEClientRequest>;
 template<> struct fmt::formatter<sigmax::MEClientRequest> : sigmax::ConverterFormatter<sigmax::MEClientRequest::ToString>
 {
 };
+template<> struct fmt::formatter<sigmax::OMClientRequest> : sigmax::ConverterFormatter<sigmax::OMClientRequest::ToString>
+{
+};

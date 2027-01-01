@@ -45,14 +45,14 @@ public:
 
     void SendClientResponse(const MEClientResponse *client_response) noexcept
     {
-        LOG_INFO("Sending {}", MEClientResponse::ToString(*client_response));
+        LOG_INFO("Sending {}", *client_response);
         MEClientResponse* const next_write{outgoing_ogw_responses_->GetNextWriteTo()};
         *next_write = std::move(*client_response);
         outgoing_ogw_responses_->UpdateWriteIndex();
     }
 
     void SendMarketUpdate(const MEMarketUpdate* market_update) noexcept{
-        LOG_INFO("Sending {}", MEMarketUpdate::ToString(*market_update));
+        LOG_INFO("Sending {}", *market_update);
         MEMarketUpdate* const next_write{outgoing_md_updates_->GetNextWriteTo()};
         *next_write = std::move(*market_update);
         outgoing_md_updates_->UpdateWriteIndex();
